@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Your Expenses</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+
+    </head>
+
+    <body>
+        <div class="container">
+            {% for expense in expenses %}
+            <div class="card mt-2">
+                <div class="card-body">
+                    <p>Category: {{expense.category}}</p>
+                    <p>Amount: {{expense.amount}}</p>
+                    <p>Description: {{expense.description}}</p>
+                    <p>Added_at: {{expense.created_at}}</p>
+                    <a href="/delete/{{expense.id}}" class="btn btn-danger">delete</a>
+                </div>
+
+            </div>
+            {% endfor %}
+            <br>
+            <h3>Total Expense : {{total}}</h3>
+            <br>
+            <a href="/add-expense"><button class='btn btn-success'>add expense</button></a>
+
+
+        </div>
+       
+        
+    </body>
+
+
+
+</html>
