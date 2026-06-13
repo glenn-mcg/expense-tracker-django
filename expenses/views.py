@@ -5,13 +5,19 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate,login,logout
 from django.contrib.auth.decorators import login_required
 from .models import Expense
+from django.db.models import Sum
 @login_required
 def home(request):
-    expenses=Expense.objects.filter(user=request.user)
+    expenses=Expense.objects.filter(user=request.user).order_by("-created_at")
+    count=Expense.objects.filter(user=request.user).count()
+    largest=Expense.objects.filter(user=request.user).order_by("-amount").first()
+    latest=Expense.objects.filter(user=request.user).order_by("-created_at").first()
     total=0
     for expense in expenses:
         total+=expense.amount
-    return render(request,'home.html',{'expenses':expenses,'total':total})
+    category_total=Expense.objects.filter(user=request.user).values("category__name").annotate(total=Sum("amount"))
+    print(list(category_total))
+    return render(request,'home.html',{'expenses':expenses,'total':total,'category_total':category_total,'count':count,'largest':largest.amount,'latest':latest})
 
 def signup(request):
     if request.method=="POST":
@@ -58,6 +64,18 @@ def delete(request,expense_id):
     expense=get_object_or_404(Expense,id=expense_id,user=request.user)
     expense.delete()
     return redirect('/')
+@login_required
+def edit(request,expense_id):
+    expense=get_object_or_404(Expense,id=expense_id,user=request.user)
+    if request.method=='POST':
+        form = AddExpenseForm(request.POST,instance=expense)
+        if form.is_valid():
+            form.save()
+            return redirect("/")
+    else:
+        form=AddExpenseForm(instance=expense)
+    return render(request,"form.html",{"form":form})
+
             
 
 

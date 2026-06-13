@@ -1,38 +1,208 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Your Expenses</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Expenses</title>
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <style>
+        body{
+            background:#f4f7fc;
+            font-family:'Segoe UI',sans-serif;
+        }
 
-    </head>
+        .hero{
+            background:linear-gradient(135deg,#667eea,#764ba2);
+            color:white;
+            padding:40px;
+            border-radius:20px;
+            margin-top:30px;
+            box-shadow:0 10px 25px rgba(0,0,0,.15);
+        }
 
-    <body>
-        <div class="container">
-            {% for expense in expenses %}
-            <div class="card mt-2">
-                <div class="card-body">
-                    <p>Category: {{expense.category}}</p>
-                    <p>Amount: {{expense.amount}}</p>
-                    <p>Description: {{expense.description}}</p>
-                    <p>Added_at: {{expense.created_at}}</p>
-                    <a href="/delete/{{expense.id}}" class="btn btn-danger">delete</a>
+        .stat-card{
+            border:none;
+            border-radius:18px;
+            box-shadow:0 5px 20px rgba(0,0,0,.08);
+            transition:.3s;
+        }
+
+        .stat-card:hover{
+            transform:translateY(-5px);
+        }
+
+        .expense-card{
+            border:none;
+            border-radius:15px;
+            box-shadow:0 4px 15px rgba(0,0,0,.08);
+            transition:.3s;
+        }
+
+        .expense-card:hover{
+            transform:translateY(-3px);
+        }
+
+        .section-title{
+            font-weight:700;
+            color:#333;
+            margin:30px 0 15px;
+        }
+
+        .category-box{
+            background:white;
+            border-radius:15px;
+            padding:20px;
+            box-shadow:0 4px 15px rgba(0,0,0,.08);
+        }
+
+        .category-item{
+            display:flex;
+            justify-content:space-between;
+            padding:10px 0;
+            border-bottom:1px solid #eee;
+        }
+
+        .category-item:last-child{
+            border-bottom:none;
+        }
+
+        .expense-amount{
+            font-size:1.4rem;
+            font-weight:700;
+            color:#28a745;
+        }
+
+        .expense-desc{
+            color:#666;
+        }
+
+        .floating-btn{
+            position:fixed;
+            bottom:30px;
+            right:30px;
+            width:60px;
+            height:60px;
+            border-radius:50%;
+            font-size:28px;
+            box-shadow:0 10px 20px rgba(0,0,0,.2);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1 class="fw-bold">💰 Expense Dashboard</h1>
+        <p class="mb-0">Track and manage your expenses efficiently</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mt-4 g-4">
+
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <h6>Total Expense</h6>
+                    <h3 class="text-primary">₹{{total}}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <h6>Total Entries</h6>
+                    <h3 class="text-success">{{count}}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <h6>Latest Expense</h6>
+                    <p class="mb-0 fw-semibold">{{latest.description}}</p>
+                    <span class="text-danger">₹{{latest.amount}}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <h6>Largest Expense</h6>
+                    <h3 class="text-danger">₹{{largest}}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Category Summary -->
+    <h3 class="section-title">📊 Category Wise Expenses</h3>
+
+    <div class="category-box">
+        {% for item in category_total %}
+        <div class="category-item">
+            <span>{{item.category__name}}</span>
+            <strong>₹{{item.total}}</strong>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Expense List -->
+    <h3 class="section-title">🧾 Expense History</h3>
+
+    {% for expense in expenses %}
+    <div class="card expense-card mt-3">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start">
+
+                <div>
+                    <h5>{{expense.category}}</h5>
+                    <p class="expense-desc mb-1">
+                        {{expense.description}}
+                    </p>
+
+                    <small class="text-muted">
+                        {{expense.created_at}}
+                    </small>
+                </div>
+
+                <div class="text-end">
+                    <div class="expense-amount">
+                        ₹{{expense.amount}}
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="/edit/{{expense.id}}" class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+
+                        <a href="/delete/{{expense.id}}" class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+                    </div>
                 </div>
 
             </div>
-            {% endfor %}
-            <br>
-            <h3>Total Expense : {{total}}</h3>
-            <br>
-            <a href="/add-expense"><button class='btn btn-success'>add expense</button></a>
-
 
         </div>
-       
-        
-    </body>
+    </div>
+    {% endfor %}
 
+</div>
 
+<!-- Floating Add Button -->
+<a href="/add-expense" class="btn btn-success floating-btn">
+    +
+</a>
 
+</body>
 </html>
